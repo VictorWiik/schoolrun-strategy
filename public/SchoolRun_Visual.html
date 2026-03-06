@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Run Strategy – Tom Hougaard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1520;
+    --surface2: #111e2e;
+    --accent: #f0c030;
+    --green: #00e676;
+    --red: #ff1744;
+    --orange: #ff9800;
+    --gray: #4a6080;
+    --text: #c8d8e8;
+    --signal: #1a3a5c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 60px 40px 40px;
+    text-align: center;
+    border-bottom: 1px solid #1a3050;
+    background: radial-gradient(ellipse at top, #0d2040 0%, var(--bg) 60%);
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    letter-spacing: 6px;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 0 60px rgba(240,192,48,0.3);
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-bottom: 1px solid #1a3050;
+    background: var(--surface);
+  }
+  .stat {
+    padding: 18px 32px;
+    text-align: center;
+    border-right: 1px solid #1a3050;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-label { font-size: 10px; color: var(--gray); letter-spacing: 2px; }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1a3050;
+  }
+
+  /* CHART VISUALIZATION */
+  .chart-wrapper {
+    background: var(--surface);
+    border: 1px solid #1a3050;
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .chart-title { font-size: 11px; letter-spacing: 3px; color: var(--gray); }
+  .chart-badge {
+    font-size: 10px;
+    background: var(--signal);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+  }
+
+  svg.chart { width: 100%; height: 320px; }
+
+  /* RULES GRID */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 600px) { .rules-grid { grid-template-columns: 1fr; } }
+
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid #1a3050;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .rule-card:hover { border-left-color: var(--green); }
+  .rule-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #1a3050;
+    float: right;
+    line-height: 1;
+  }
+  .rule-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .rule-text { font-size: 12px; color: var(--text); line-height: 1.7; }
+  .rule-highlight {
+    display: inline-block;
+    background: #0d2535;
+    color: var(--green);
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+
+  /* STOP LOSS SECTION */
+  .sl-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .sl-tab {
+    flex: 1;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid #1a3050;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .sl-tab.active {
+    background: var(--signal);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sl-content { display: none; }
+  .sl-content.active {
+    display: block;
+    background: var(--surface);
+    border: 1px solid #1a3050;
+    border-radius: 4px;
+    padding: 20px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding: 20px 0;
+    margin-bottom: 32px;
+  }
+  .timeline-line {
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #1a3050 10%, #1a3050 90%, transparent);
+    transform: translateY(-50%);
+  }
+  .timeline-items {
+    display: flex;
+    justify-content: space-around;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-item { text-align: center; }
+  .tl-dot {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    border: 2px solid;
+  }
+  .tl-dot.open   { background: #1a2a3a; border-color: var(--gray); color: var(--gray); }
+  .tl-dot.signal { background: #1a3a20; border-color: var(--accent); color: var(--accent); animation: pulse-gold 2s infinite; }
+  .tl-dot.watch  { background: #1a2030; border-color: var(--green); color: var(--green); }
+  .tl-dot.trade  { background: #2a1a10; border-color: var(--orange); color: var(--orange); }
+  @keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240,192,48,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(240,192,48,0); }
+  }
+  .tl-time { font-size: 13px; color: var(--accent); margin-bottom: 4px; font-weight: 700; }
+  .tl-desc { font-size: 10px; color: var(--gray); letter-spacing: 1px; max-width: 90px; margin: 0 auto; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #050a10;
+    border: 1px solid #1a3050;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    line-height: 1.8;
+    color: #8ab4d0;
+    overflow-x: auto;
+  }
+  .code-block .kw { color: #5b8dd9; }
+  .code-block .str { color: #98c379; }
+  .code-block .num { color: var(--orange); }
+  .code-block .cm { color: #4a6080; font-style: italic; }
+  .code-block .fn { color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid #1a3050;
+    text-align: center;
+    padding: 24px;
+    font-size: 10px;
+    color: var(--gray);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <p class="hero-label">Estratégia de Abertura ● DAX Index ● Pine Script v5</p>
+  <h1>SCHOOL <span>RUN</span></h1>
+  <p class="hero-sub">Por Tom Hougaard &nbsp;·&nbsp; Dezembro 2022 &nbsp;·&nbsp; Indicador TradingView</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-val">09:15</span><span class="stat-label">Signal Bar (CET)</span></div>
+  <div class="stat"><span class="stat-val">±2 pts</span><span class="stat-label">Offset de Entrada</span></div>
+  <div class="stat"><span class="stat-val">40 pts</span><span class="stat-label">Stop Loss Padrão</span></div>
+  <div class="stat"><span class="stat-val">DAX</span><span class="stat-label">Instrumento Alvo</span></div>
+  <div class="stat"><span class="stat-val">15 min</span><span class="stat-label">Timeframe</span></div>
+</div>
+
+<div class="container">
+
+  <!-- COMO FUNCIONA -->
+  <p class="section-title">◈ COMO FUNCIONA</p>
+
+  <div class="chart-wrapper">
+    <div class="chart-header">
+      <span class="chart-title">DAX ● GRÁFICO 15 MIN ● SIMULAÇÃO DA ESTRATÉGIA</span>
+      <span class="chart-badge">ESCOLA VISUAL</span>
+    </div>
+    <svg class="chart" viewBox="0 0 900 300" id="mainChart">
+      <!-- Grid lines -->
+      <defs>
+        <pattern id="grid" width="60" height="50" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 50" fill="none" stroke="#0d1a28" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="900" height="300" fill="url(#grid)"/>
+
+      <!-- Candles before 09:00 (muted) -->
+      <!-- 08:00 -->
+      <rect x="30" y="90" width="30" height="80" fill="#1a2535" rx="1"/>
+      <line x1="45" y1="80" x2="45" y2="185" stroke="#1a3050" stroke-width="1.5"/>
+      <!-- 08:15 -->
+      <rect x="90" y="100" width="30" height="60" fill="#1a2535" rx="1"/>
+      <line x1="105" y1="88" x2="105" y2="175" stroke="#1a3050" stroke-width="1.5"/>
+      <!-- 08:30 -->
+      <rect x="150" y="95" width="30" height="70" fill="#1a2535" rx="1"/>
+      <line x1="165" y1="85" x2="165" y2="178" stroke="#1a3050" stroke-width="1.5"/>
+      <!-- 08:45 -->
+      <rect x="210" y="98" width="30" height="65" fill="#1a2535" rx="1"/>
+      <line x1="225" y1="87" x2="225" y2="173" stroke="#1a3050" stroke-width="1.5"/>
+
+      <!-- 09:00 candle (first after open) -->
+      <rect x="270" y="85" width="30" height="90" fill="#1a3050" rx="1"/>
+      <line x1="285" y1="70" x2="285" y2="190" stroke="#2a4060" stroke-width="1.5"/>
+      <text x="285" y="220" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">09:00</text>
+
+      <!-- SIGNAL BAR (09:15) – highlighted -->
+      <rect x="330" y="40" width="60" height="100" fill="#1a3a5c" rx="2" stroke="#f0c030" stroke-width="1.5"/>
+      <line x1="360" y1="25" x2="360" y2="155" stroke="#f0c030" stroke-width="2"/>
+      <!-- Signal bar label -->
+      <rect x="315" y="8" width="90" height="18" fill="#f0c030" rx="2"/>
+      <text x="360" y="20" text-anchor="middle" fill="#000" font-size="9" font-family="JetBrains Mono" font-weight="700">SIGNAL BAR</text>
+      <text x="360" y="235" text-anchor="middle" fill="#f0c030" font-size="9" font-family="JetBrains Mono">09:15–09:30</text>
+
+      <!-- BUY LINE (2pts above high of signal bar) -->
+      <line x1="400" y1="22" x2="870" y2="22" stroke="#00e676" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="720" y="10" width="120" height="20" fill="#00261a" rx="2"/>
+      <text x="780" y="23" text-anchor="middle" fill="#00e676" font-size="10" font-family="JetBrains Mono" font-weight="700">🟢 BUY +2pts</text>
+
+      <!-- SELL LINE (2pts below low of signal bar) -->
+      <line x1="400" y1="162" x2="870" y2="162" stroke="#ff1744" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <rect x="720" y="150" width="120" height="20" fill="#260010" rx="2"/>
+      <text x="780" y="163" text-anchor="middle" fill="#ff1744" font-size="10" font-family="JetBrains Mono" font-weight="700">🔴 SELL -2pts</text>
+
+      <!-- MIDLINE -->
+      <line x1="400" y1="90" x2="870" y2="90" stroke="#4a6080" stroke-width="1" stroke-dasharray="3,6"/>
+
+      <!-- Stop Loss lines -->
+      <line x1="400" y1="240" x2="870" y2="240" stroke="#ff9800" stroke-width="1" stroke-dasharray="2,4" opacity="0.6"/>
+      <text x="410" y="253" fill="#ff9800" font-size="9" font-family="JetBrains Mono" opacity="0.7">SL (40 pts)</text>
+
+      <!-- Candles after signal bar -->
+      <!-- 09:30 - bearish then... -->
+      <rect x="400" y="95" width="30" height="55" fill="#ff1744" rx="1" opacity="0.7"/>
+      <line x1="415" y1="80" x2="415" y2="165" stroke="#ff1744" stroke-width="1.5" opacity="0.7"/>
+
+      <!-- 09:45 – breaks DOWN through sell line -->
+      <rect x="460" y="140" width="30" height="80" fill="#ff1744" rx="1"/>
+      <line x1="475" y1="115" x2="475" y2="240" stroke="#ff1744" stroke-width="1.5"/>
+      <!-- Short arrow signal -->
+      <polygon points="475,245 465,258 485,258" fill="#ff1744"/>
+      <text x="475" y="272" text-anchor="middle" fill="#ff1744" font-size="9" font-family="JetBrains Mono" font-weight="700">SHORT!</text>
+
+      <!-- Continuation candles down -->
+      <rect x="520" y="188" width="30" height="60" fill="#ff1744" rx="1"/>
+      <line x1="535" y1="175" x2="535" y2="265" stroke="#ff1744" stroke-width="1.5"/>
+      <rect x="580" y="210" width="30" height="55" fill="#ff1744" rx="1"/>
+      <line x1="595" y1="195" x2="595" y2="278" stroke="#ff1744" stroke-width="1.5"/>
+      <rect x="640" y="228" width="30" height="45" fill="#ff1744" rx="1"/>
+      <line x1="655" y1="215" x2="655" y2="285" stroke="#ff1744" stroke-width="1.5"/>
+
+      <!-- Annotations -->
+      <text x="45"  y="262" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">08:00</text>
+      <text x="105" y="262" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">08:15</text>
+      <text x="165" y="262" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">08:30</text>
+      <text x="225" y="262" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">08:45</text>
+      <text x="415" y="262" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">09:30</text>
+      <text x="535" y="295" text-anchor="middle" fill="#4a6080" font-size="9" font-family="JetBrains Mono">09:45</text>
+    </svg>
+  </div>
+
+  <!-- TIMELINE -->
+  <p class="section-title">◈ SEQUÊNCIA DE EXECUÇÃO</p>
+  <div class="timeline">
+    <div class="timeline-line"></div>
+    <div class="timeline-items">
+      <div class="tl-item">
+        <div class="tl-dot open">09:00</div>
+        <div class="tl-time">09:00</div>
+        <div class="tl-desc">Abertura do DAX (CET)</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot signal">★</div>
+        <div class="tl-time">09:15</div>
+        <div class="tl-desc">Signal Bar inicia</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot watch">09:30</div>
+        <div class="tl-time">09:30</div>
+        <div class="tl-desc">Signal Bar fecha · Ordens ativas</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot trade">⚡</div>
+        <div class="tl-time">+09:30</div>
+        <div class="tl-desc">Breakout = entrada</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <p class="section-title">◈ REGRAS ESSENCIAIS</p>
+  <div class="rules-grid">
+    <div class="rule-card">
+      <span class="rule-num">01</span>
+      <p class="rule-title">Instrumento & Timeframe</p>
+      <p class="rule-text">Negocie o índice <span class="rule-highlight">DAX (DE40)</span> no gráfico de <span class="rule-highlight">15 minutos</span>. Funciona tanto em CFDs quanto em Futuros (FDAX).</p>
+    </div>
+    <div class="rule-card">
+      <span class="rule-num">02</span>
+      <p class="rule-title">A Signal Bar</p>
+      <p class="rule-text">A 2ª vela de 15 min após a abertura (<span class="rule-highlight">09:15 – 09:30 CET</span>) é a barra de sinal. Seus extremos definem as ordens.</p>
+    </div>
+    <div class="rule-card">
+      <span class="rule-num">03</span>
+      <p class="rule-title">Entradas com Offset</p>
+      <p class="rule-text">Compra: <span class="rule-highlight">Máx + 2 pts</span><br>Venda: <span class="rule-highlight">Mín − 2 pts</span><br>O offset evita falsos rompimentos que apenas tocam os extremos.</p>
+    </div>
+    <div class="rule-card">
+      <span class="rule-num">04</span>
+      <p class="rule-title">Direção & Simultaneidade</p>
+      <p class="rule-text">Você pode operar <span class="rule-highlight">long e short</span> no mesmo dia (não simultaneamente). Tome qualquer sinal que for acionado primeiro.</p>
+    </div>
+    <div class="rule-card">
+      <span class="rule-num">05</span>
+      <p class="rule-title">Saída Discricionária</p>
+      <p class="rule-text">Tom <span class="rule-highlight">não usa regra fixa de saída</span>. Lê o gráfico ao vivo. Ao adicionar à posição vencedora, aperta o stop loss progressivamente.</p>
+    </div>
+    <div class="rule-card">
+      <span class="rule-num">06</span>
+      <p class="rule-title">Cautela: Barra Neutra</p>
+      <p class="rule-text">Se a Signal Bar fechar <span class="rule-highlight">no meio do range</span> (doji/indecisão), Tom fica mais cauteloso — sinal de menor convicção direcional.</p>
+    </div>
+  </div>
+
+  <!-- STOP LOSS -->
+  <p class="section-title">◈ OPÇÕES DE STOP LOSS</p>
+  <div class="sl-tabs">
+    <div class="sl-tab active" onclick="showSL('r1', this)">REGRA 1<br><small>Extremos</small></div>
+    <div class="sl-tab" onclick="showSL('r2', this)">REGRA 2<br><small>40 Pontos ★</small></div>
+    <div class="sl-tab" onclick="showSL('r3', this)">REGRA 3<br><small>Ponto Médio</small></div>
+  </div>
+  <div class="sl-content active" id="sl-r1">
+    <strong style="color:var(--orange)">Regra 1 – Extremos Opostos da Signal Bar</strong><br><br>
+    Para long: SL abaixo da mínima da Signal Bar.<br>
+    Para short: SL acima da máxima da Signal Bar.<br><br>
+    <span style="color:var(--red)">⚠ Desvantagem:</span> Em dias de alta volatilidade o stop pode ser muito grande (80-120pts), tornando o risco/retorno desfavorável.
+  </div>
+  <div class="sl-content" id="sl-r2">
+    <strong style="color:var(--orange)">Regra 2 – Stop Loss Fixo de 40 Pontos ★ (Recomendado)</strong><br><br>
+    Coloca o stop a exatamente 40 pontos da entrada, em qualquer direção.<br><br>
+    ✅ Simples, consistente e mecânico. Funciona bem quando o DAX está entre 12.000–16.000.<br>
+    Ajuste proporcionalmente se o índice estiver muito acima ou abaixo desse intervalo.<br><br>
+    <span style="color:var(--green)">Exemplo:</span> Entrada BUY em 14.357 → SL em 14.317
+  </div>
+  <div class="sl-content" id="sl-r3">
+    <strong style="color:var(--orange)">Regra 3 – Stop no Ponto Médio da Signal Bar</strong><br><br>
+    Use o nível intermediário da Signal Bar como referência do stop.<br><br>
+    Tom troca para o gráfico de 5 minutos para identificar um ponto óbvio próximo ao meio da barra e posiciona o SL ali.<br><br>
+    <span style="color:var(--accent)">Dica:</span> Busque suportes/resistências na região do meio para um posicionamento mais inteligente.
+  </div>
+
+  <!-- PINE SCRIPT PREVIEW -->
+  <p class="section-title">◈ PINE SCRIPT – LÓGICA CENTRAL</p>
+  <div class="code-block">
+<span class="cm">// Identificação da Signal Bar (09:15 – 09:30 CET)</span><br>
+<span class="kw">is_signal_bar</span> = (hour(time, <span class="str">"Europe/Berlin"</span>) == <span class="num">9</span> <span class="kw">and</span> minute(time, <span class="str">"Europe/Berlin"</span>) == <span class="num">15</span>)<br>
+<br>
+<span class="cm">// Captura os extremos ao fechar a Signal Bar</span><br>
+<span class="kw">if</span> is_signal_bar[<span class="num">1</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;buy_entry  := high[<span class="num">1</span>] + <span class="num">2</span>   <span class="cm">// Máxima + offset</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;sell_entry := low[<span class="num">1</span>]  - <span class="num">2</span>   <span class="cm">// Mínima - offset</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;sl_buy     := buy_entry  - <span class="num">40</span>  <span class="cm">// Stop Loss (Regra 2)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;sl_sell    := sell_entry + <span class="num">40</span><br>
+<br>
+<span class="cm">// Sinal de entrada por breakout</span><br>
+<span class="kw">long_signal</span>  = close > buy_entry<br>
+<span class="kw">short_signal</span> = close < sell_entry<br>
+<br>
+<span class="cm">// Alertas automáticos</span><br>
+<span class="fn">alertcondition</span>(long_signal,  <span class="str">"School Run LONG"</span>,  <span class="str">"🟢 COMPRAR DAX"</span>)<br>
+<span class="fn">alertcondition</span>(short_signal, <span class="str">"School Run SHORT"</span>, <span class="str">"🔴 VENDER DAX"</span>)
+  </div>
+
+  <!-- INSTALL INSTRUCTIONS -->
+  <p class="section-title">◈ COMO INSTALAR NO TRADINGVIEW</p>
+  <div style="background:var(--surface);border:1px solid #1a3050;border-radius:4px;padding:24px;font-size:12px;line-height:2.2;color:var(--text);">
+    <span style="color:var(--accent)">①</span>&nbsp; Abra o TradingView e vá ao gráfico do <strong style="color:#fff">DAX (DE40)</strong> no timeframe de <strong style="color:#fff">15 minutos</strong><br>
+    <span style="color:var(--accent)">②</span>&nbsp; Clique em <strong style="color:#fff">Pine Script Editor</strong> no rodapé da tela<br>
+    <span style="color:var(--accent)">③</span>&nbsp; Apague o código padrão e cole o conteúdo do arquivo <code style="color:var(--green)">SchoolRun_Indicator.pine</code><br>
+    <span style="color:var(--accent)">④</span>&nbsp; Clique em <strong style="color:#fff">Adicionar ao gráfico</strong><br>
+    <span style="color:var(--accent)">⑤</span>&nbsp; Configure o fuso horário como <strong style="color:#fff">Europe/Berlin</strong> (padrão CET)<br>
+    <span style="color:var(--accent)">⑥</span>&nbsp; Para alertas: clique no sino e selecione <strong style="color:#fff">"School Run LONG"</strong> ou <strong style="color:#fff">"School Run SHORT"</strong>
+  </div>
+</div>
+
+<footer>
+  SCHOOL RUN STRATEGY &nbsp;·&nbsp; TOM HOUGAARD &nbsp;·&nbsp; DEZEMBRO 2022 &nbsp;·&nbsp; INDICADOR CRIADO PARA FINS EDUCACIONAIS
+</footer>
+
+<script>
+function showSL(id, el) {
+  document.querySelectorAll('.sl-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.sl-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sl-' + id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Run – Instalação MT5 & cTrader</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080c;
+    --s1: #0c1118;
+    --s2: #111824;
+    --border: #1c2a3a;
+    --accent: #f0c030;
+    --green: #00e676;
+    --red: #ff3d5a;
+    --blue: #3daeff;
+    --purple: #b57bff;
+    --text: #c0d0e0;
+    --muted: #445566;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 32px;
+    background: var(--s1);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+  .topbar-sep { color: var(--muted); }
+  .topbar-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; }
+
+  .platform-tabs {
+    display: flex;
+    margin-left: auto;
+    gap: 4px;
+  }
+  .ptab {
+    padding: 8px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all .2s;
+  }
+  .ptab.active { color: #000; font-weight: 600; }
+  .ptab.mt5.active  { background: var(--blue);   border-color: var(--blue); }
+  .ptab.ct.active   { background: var(--purple);  border-color: var(--purple); }
+
+  /* PANELS */
+  .panel { display: none; padding: 32px; max-width: 1000px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* SECTION */
+  .sec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 5px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-title.blue   { color: var(--blue); }
+  .sec-title.purple { color: var(--purple); }
+  .sec-title.gold   { color: var(--accent); }
+
+  /* STEPS */
+  .steps { margin-bottom: 32px; }
+  .step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 3px;
+    margin-bottom: 8px;
+    background: var(--s1);
+    transition: border-left-color .2s;
+  }
+  .step:hover { border-left-color: var(--accent); }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    min-width: 32px;
+    color: var(--border);
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 11px; letter-spacing: 3px; margin-bottom: 4px; }
+  .step-desc { font-size: 12px; color: var(--text); }
+  .step-desc code {
+    background: #0a1020;
+    color: var(--green);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: inherit;
+  }
+  .step-note {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    border-left: 2px solid var(--muted);
+    padding-left: 8px;
+  }
+
+  /* PARAMS TABLE */
+  .params-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 32px;
+    font-size: 12px;
+  }
+  .params-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .params-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #0d1520;
+    vertical-align: top;
+  }
+  .params-table tr:hover td { background: var(--s1); }
+  .param-name { color: var(--accent); font-weight: 600; }
+  .param-val  { color: var(--green); }
+  .param-opt  {
+    display: inline-block;
+    background: #0d1a10;
+    color: var(--green);
+    padding: 1px 6px;
+    border-radius: 2px;
+    margin: 1px;
+    font-size: 10px;
+  }
+
+  /* DIFF TABLE */
+  .diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width:640px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-card {
+    background: var(--s1);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .diff-header {
+    padding: 12px 16px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 600;
+  }
+  .diff-header.blue   { background: #0a1a2a; color: var(--blue); border-bottom: 1px solid #0d2040; }
+  .diff-header.purple { background: #130a2a; color: var(--purple); border-bottom: 1px solid #200a40; }
+  .diff-body { padding: 16px; font-size: 12px; color: var(--text); line-height: 2; }
+  .diff-body span { color: var(--muted); display: inline-block; width: 90px; }
+
+  /* ALERT BOX */
+  .alert-box {
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .alert-box.warn  { border-color: #3a2800; background: #1a1200; color: var(--accent); }
+  .alert-box.info  { border-color: #0d2a3a; background: #040e18; color: var(--blue); }
+  .alert-box.good  { border-color: #0d2a1a; background: #04100a; color: var(--green); }
+
+  /* CODE */
+  .code-snip {
+    background: #040810;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 16px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    color: #8ab4d0;
+    overflow-x: auto;
+  }
+  .code-snip .kw  { color: #5b8dd9; }
+  .code-snip .cm  { color: var(--muted); font-style: italic; }
+  .code-snip .str { color: #98c379; }
+  .code-snip .num { color: #e5924a; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 40px;
+    padding: 20px 32px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">SCHOOL RUN</span>
+  <span class="topbar-sep">|</span>
+  <span class="topbar-sub">TOM HOUGAARD · GUIA DE INSTALAÇÃO</span>
+  <div class="platform-tabs">
+    <button class="ptab mt5 active"  onclick="switchTab('mt5')">MT5 · MQL5</button>
+    <button class="ptab ct"          onclick="switchTab('ct')">cTRADER · C#</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ MT5 ══════════════════ -->
+<div class="panel active" id="panel-mt5">
+
+  <br>
+  <p class="sec-title blue">◈ METATRADER 5 – INSTALAÇÃO</p>
+
+  <div class="alert-box info">
+    📌 Arquivo: <strong>SchoolRun_MT5.mq5</strong> &nbsp;·&nbsp;
+    Linguagem: <strong>MQL5</strong> &nbsp;·&nbsp;
+    Instrumento: <strong>DAX / DE40 / GER40</strong> &nbsp;·&nbsp;
+    Timeframe: <strong>M15 obrigatório</strong>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--blue)">COPIAR O ARQUIVO</p>
+        <p class="step-desc">Copie o arquivo <code>SchoolRun_MT5.mq5</code> para a pasta de indicadores do MT5.<br>
+        Caminho padrão (Windows):</p>
+        <p class="step-desc" style="margin-top:6px"><code>C:\Users\[SEU_USUARIO]\AppData\Roaming\MetaQuotes\Terminal\[ID]\MQL5\Indicators\</code></p>
+        <p class="step-note">💡 Atalho: No MT5 → File → Open Data Folder → MQL5 → Indicators</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--blue)">COMPILAR</p>
+        <p class="step-desc">Abra o MetaEditor (F4) → clique com botão direito no arquivo → <strong>Compile</strong> (F7).<br>
+        Verifique se não há erros na aba "Errors".</p>
+        <p class="step-note">⚠️ Se aparecer aviso de "Unreferenced variable", pode ignorar — não afeta funcionamento.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--blue)">APLICAR NO GRÁFICO</p>
+        <p class="step-desc">No MT5: abra o gráfico do <code>DAX / DE40 / GER40</code> em <code>M15</code>.<br>
+        No Navigator → Indicators → Custom → <strong>SchoolRun_MT5</strong> → arraste para o gráfico.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--blue)">CONFIGURAR FUSO HORÁRIO</p>
+        <p class="step-desc">O indicador usa o horário do servidor MT5. Verifique se o seu broker usa <strong>GMT+1 / CET</strong> ou <strong>GMT+2</strong>.<br>
+        Ajuste o parâmetro de hora na linha do código se necessário:<br>
+        <code>if(dt.hour == 9 && dt.min == 15)</code> → mude <code>9</code> para <code>8</code> se o servidor estiver em GMT+0.</p>
+        <p class="step-note">💡 Verifique o horário do servidor em: Tools → Options → Server → Time Zone</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--blue)">CONFIGURAR ALERTAS</p>
+        <p class="step-desc">O indicador usa <code>Alert()</code> e <code>SendNotification()</code>.<br>
+        Para ativar notificações push no celular: <strong>Tools → Options → Notifications</strong> → ative e insira o MetaQuotes ID.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="sec-title gold">◈ PARÂMETROS CONFIGURÁVEIS</p>
+  <table class="params-table">
+    <tr>
+      <th>PARÂMETRO</th><th>PADRÃO</th><th>DESCRIÇÃO</th>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpOffsetPoints</span></td>
+      <td><span class="param-val">2</span></td>
+      <td>Pontos acima/abaixo dos extremos para colocar a ordem</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpStopLossMode</span></td>
+      <td><span class="param-val">2</span></td>
+      <td>
+        <span class="param-opt">1 = Extremos</span>
+        <span class="param-opt">2 = Fixo 40pts ★</span>
+        <span class="param-opt">3 = Meio da Barra</span>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpFixedSL</span></td>
+      <td><span class="param-val">40</span></td>
+      <td>Stop loss em pontos (usado apenas no Modo 2)</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpShowMidLine</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Exibe linha pontilhada no ponto médio da Signal Bar</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpShowSLLines</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Exibe linhas de stop loss no gráfico</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">InpShowLabels</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Exibe etiquetas com preços de entrada e SL</td>
+    </tr>
+  </table>
+
+  <p class="sec-title gold">◈ TRECHO DE CÓDIGO CHAVE</p>
+  <div class="code-snip">
+<span class="cm">// Detecção da Signal Bar no loop de cálculo</span><br>
+<span class="kw">if</span>(dt.hour == <span class="num">9</span> && dt.min == <span class="num">15</span>)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;g_buyEntry  = high[i] + InpOffsetPoints * _Point;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;g_sellEntry = low[i]  - InpOffsetPoints * _Point;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;g_slBuy     = g_buyEntry  - InpFixedSL * _Point; <span class="cm">// Modo 2</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;g_slSell    = g_sellEntry + InpFixedSL * _Point;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">DrawSignalObjects</span>(time[i], today);<br>
+}
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ cTRADER ══════════════ -->
+<div class="panel" id="panel-ct">
+
+  <br>
+  <p class="sec-title purple">◈ cTRADER – INSTALAÇÃO</p>
+
+  <div class="alert-box info" style="border-color:#2a0a4a;background:#0e0420;color:var(--purple)">
+    📌 Arquivo: <strong>SchoolRun_cTrader.cs</strong> &nbsp;·&nbsp;
+    Linguagem: <strong>C# / cAlgo API</strong> &nbsp;·&nbsp;
+    Instrumento: <strong>DE40 / GER40</strong> &nbsp;·&nbsp;
+    Timeframe: <strong>M15 obrigatório</strong>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">ABRIR O EDITOR cALGO</p>
+        <p class="step-desc">No cTrader: clique em <strong>Automate</strong> (ícone de robô) → <strong>New</strong> → selecione <strong>Indicator</strong>.<br>
+        Dê o nome <code>SchoolRunStrategy</code>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">COLAR O CÓDIGO</p>
+        <p class="step-desc">Apague o código padrão gerado e cole todo o conteúdo do arquivo <code>SchoolRun_cTrader.cs</code>.<br>
+        O namespace e a classe já estão corretamente configurados.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">BUILD (COMPILAR)</p>
+        <p class="step-desc">Clique em <strong>Build</strong> (Ctrl+B) e aguarde a compilação.<br>
+        Verifique o painel "Output" — deve aparecer <code>Build succeeded</code>.</p>
+        <p class="step-note">⚠️ Se houver erros de namespace, verifique se a versão do cTrader é 4.0+</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">APLICAR NO GRÁFICO</p>
+        <p class="step-desc">Abra o gráfico <code>DE40 / GER40</code> em <strong>M15</strong>.<br>
+        No painel Indicators → Custom → <strong>School Run Strategy [Tom Hougaard]</strong> → Add to chart.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">AJUSTE DE FUSO HORÁRIO</p>
+        <p class="step-desc">O cTrader usa o horário local do computador via <code>ToLocalTime()</code>.<br>
+        Certifique-se de que o <strong>Windows/macOS está configurado para CET (UTC+1) ou CEST (UTC+2)</strong> conforme a época do ano.<br>
+        Alternativamente, altere no código para usar <code>TimeZoneInfo</code> explícito:</p>
+        <div class="code-snip" style="margin-top:8px;margin-bottom:0">
+<span class="kw">var</span> cet = TimeZoneInfo.FindSystemTimeZoneById(<span class="str">"Central European Standard Time"</span>);<br>
+<span class="kw">var</span> cetTime = TimeZoneInfo.ConvertTimeFromUtc(barTime, cet);
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <p class="step-title" style="color:var(--purple)">ALERTAS & E-MAIL</p>
+        <p class="step-desc">O indicador usa <code>Notifications.SendEmail()</code> ao detectar breakout.<br>
+        Configure em: <strong>Settings → Notifications → Email</strong> no cTrader.<br>
+        Você também pode substituir por <code>Notifications.PlaySound()</code> para alerta sonoro.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="sec-title gold">◈ PARÂMETROS CONFIGURÁVEIS</p>
+  <table class="params-table">
+    <tr>
+      <th>PARÂMETRO</th><th>PADRÃO</th><th>DESCRIÇÃO</th>
+    </tr>
+    <tr>
+      <td><span class="param-name">OffsetPoints</span></td>
+      <td><span class="param-val">2</span></td>
+      <td>Pontos de offset acima/abaixo da Signal Bar</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">StopLossMode</span></td>
+      <td><span class="param-val">2</span></td>
+      <td>
+        <span class="param-opt">1 = Extremos</span>
+        <span class="param-opt">2 = Fixo 40pts ★</span>
+        <span class="param-opt">3 = Meio da Barra</span>
+      </td>
+    </tr>
+    <tr>
+      <td><span class="param-name">FixedSL</span></td>
+      <td><span class="param-val">40</span></td>
+      <td>Stop fixo em pontos (Modo 2)</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">ShowMidLine</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Linha do meio da Signal Bar</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">ShowStopLoss</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Linhas de stop loss no gráfico</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">ShowLabels</span></td>
+      <td><span class="param-val">true</span></td>
+      <td>Etiquetas com preços exatos de entrada e SL</td>
+    </tr>
+    <tr>
+      <td><span class="param-name">ColorBuy / ColorSell</span></td>
+      <td><span class="param-val">"Lime" / "Red"</span></td>
+      <td>Cores das linhas (nomes em inglês: "Lime", "Red", "Orange"…)</td>
+    </tr>
+  </table>
+
+  <p class="sec-title gold">◈ TRECHO DE CÓDIGO CHAVE</p>
+  <div class="code-snip">
+<span class="cm">// Identificação da Signal Bar e cálculo das ordens</span><br>
+<span class="kw">if</span>(hour == <span class="num">9</span> && minute == <span class="num">15</span> && today != _lastSignalDay)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;_buyEntry  = Bars.HighPrices[index] + OffsetPoints * tick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;_sellEntry = Bars.LowPrices[index]  - OffsetPoints * tick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;_slBuy     = _buyEntry  - FixedSL * tick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;_slSell    = _sellEntry + FixedSL * tick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">DrawSignalObjects</span>(barTime, today); <span class="cm">// plota no gráfico</span><br>
+}
+  </div>
+</div>
+
+<!-- COMPARAÇÃO -->
+<div style="max-width:1000px;margin:0 auto;padding:0 32px 32px">
+  <p class="sec-title gold">◈ COMPARAÇÃO DAS PLATAFORMAS</p>
+  <div class="diff-grid">
+    <div class="diff-card">
+      <div class="diff-header blue">MT5 · MQL5</div>
+      <div class="diff-body">
+        <span>Linguagem</span> MQL5 (C-like)<br>
+        <span>Arquivo</span> .mq5 → compilado .ex5<br>
+        <span>Alertas</span> Alert() + Push Mobile<br>
+        <span>Objetos</span> ObjectCreate / OBJ_TREND<br>
+        <span>Fuso</span> Horário do servidor broker<br>
+        <span>Build</span> MetaEditor (F7)
+      </div>
+    </div>
+    <div class="diff-card">
+      <div class="diff-header purple">cTRADER · C#</div>
+      <div class="diff-body">
+        <span>Linguagem</span> C# / cAlgo API<br>
+        <span>Arquivo</span> .cs (código-fonte)<br>
+        <span>Alertas</span> Notifications.SendEmail()<br>
+        <span>Objetos</span> Chart.DrawTrendLine()<br>
+        <span>Fuso</span> Horário local do sistema<br>
+        <span>Build</span> cAlgo Editor (Ctrl+B)
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-box warn">
+    ⚠️ <strong>IMPORTANTE – FUSO HORÁRIO:</strong> A Signal Bar deve coincidir com 09:15 CET (horário de Frankfurt/Berlim).<br>
+    Se o seu gráfico mostrar horário diferente, ajuste o valor da hora no código (ex: servidor GMT+2 → use <code>hour == 10</code>).<br>
+    Verifique sempre no primeiro dia de uso olhando qual barra de 15min corresponde visualmente à abertura do DAX.
+  </div>
+</div>
+
+<footer>
+  SCHOOL RUN STRATEGY · TOM HOUGAARD · GUIA DE INSTALAÇÃO MT5 & cTRADER · USO EDUCACIONAL
+</footer>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelector('.ptab.' + (id === 'mt5' ? 'mt5' : 'ct')).classList.add('active');
+}
+</script>
+</body>
+</html>
